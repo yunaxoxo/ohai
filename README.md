@@ -1,4 +1,4 @@
-# HAI.
+# Ohai
 
 **An interactive LOLCODE interpreter and language workbench.**
 
@@ -6,11 +6,11 @@
 
 [**Live demo**](https://hai-lolcode-interpreter.vercel.app) · [Architecture](docs/ARCHITECTURE.md) · [Language behavior notes](#language-behavior-notes)
 
-![The HAI workbench: LOLCODE editor, AST outline and program output side by side](docs/images/workbench.png)
+![The Ohai interpreter: LOLCODE editor, AST outline and program output side by side](docs/images/workbench.png)
 
-HAI was developed as a course requirement for **CMSC 124 (Design and Implementation of Programming Languages)** at the **University of the Philippines Los Baños (UPLB)**.
+Ohai was developed as a course requirement for **CMSC 124 (Design and Implementation of Programming Languages)** at the **University of the Philippines Los Baños (UPLB)**.
 
-Designed to explore how programming languages work under the hood, HAI lets users write, execute, and debug LOLCODE programs while inspecting lexical tokens, an abstract syntax tree (AST), variables in a symbol table, and errors linked to their source code. It brings programming-language theory and practical implementation together in one accessible, interactive environment.
+Designed to explore how programming languages work under the hood, Ohai lets users write, execute, and debug LOLCODE programs while inspecting lexical tokens, an abstract syntax tree (AST), variables in a symbol table, and errors linked to their source code. It brings programming-language theory and practical implementation together in one accessible, interactive environment.
 
 ## Highlights
 
@@ -34,7 +34,7 @@ From the project root:
 python3 -B app.py
 ```
 
-Open **http://127.0.0.1:8000** in a browser. On the initial visit in a tab, choose **Launch editor**.
+Open **http://127.0.0.1:8000** in a browser.
 
 Try:
 
@@ -44,9 +44,9 @@ VISIBLE SUM OF 5 AN 3
 KTHXBYE
 ```
 
-Select **Run** to print `8`, **Tokenize** to inspect lexical tokens, or **Structure** to explore the AST.
+Select **Run** to print `8`, **Tokenize** to inspect lexical tokens, or **Parse** to explore the AST.
 
-On Windows, use the same command (`python -B app.py`, or `py -3 -B app.py`). The workbench runs entirely offline: CodeMirror and the icons are bundled, so no internet connection or `pip install` is needed.
+On Windows, use the same command (`python -B app.py`, or `py -3 -B app.py`). Ohai runs entirely offline: CodeMirror and the icons are bundled, so no internet connection or `pip install` is needed.
 
 ## Design decisions
 
@@ -76,11 +76,11 @@ On Windows, use the same command (`python -B app.py`, or `py -3 -B app.py`). The
 - **Language inspection:** tokens, searchable AST outline, graphical and JSON views, and a symbol table.
 - **Source-linked diagnostics:** inspect syntax/runtime problems and navigate between AST nodes and code.
 - **Execution:** console output, preset input, and interactive `GIMMEH` prompts.
-- **Responsive controls:** desktop workbench and mobile **Code**, **Explore**, and **Output** views, with keyboard shortcuts accessible through **Shortcuts** or `?`.
+- **Responsive controls:** desktop layout and mobile **Code**, **Inspect**, and **Output** views, with keyboard shortcuts accessible through **Shortcuts** or `?`.
 
-**Note:** Save downloads the current source; it does not overwrite an opened file. Input prompts rerun the program with collected answers rather than pausing a step-through debugger. HAI supports the LOLCODE features implemented in this project, not necessarily every dialect.
+**Note:** Save downloads the current source; it does not overwrite an opened file. Input prompts rerun the program with collected answers rather than pausing a step-through debugger. Ohai supports the LOLCODE features implemented in this project, not necessarily every dialect.
 
-## Developing HAI
+## Developing Ohai
 
 The backend is written in **Python** (`lexer.py`, `parser.py`, `interpreter.py`, `app.py`). The frontend uses **HTML, CSS, vanilla JavaScript**, and bundled **CodeMirror 5**. Vercel hosting uses the Flask adapter in `api/index.py`.
 

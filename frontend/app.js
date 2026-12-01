@@ -118,6 +118,7 @@ const el = (tag, cls = '', text = null) => {
 const sourceText = () => editor.getValue();
 const safeCount = list => Array.isArray(list) ? list.length : 0;
 const escapeNewline = text => String(text).replaceAll('\n', '↵').replaceAll('\t', '⇥');
+const stageLabel = stage => { const t = String(stage || 'error'); return t[0].toUpperCase() + t.slice(1).toLowerCase(); };
 function setStatus(label, message, kind = '') {
   $('#status-label').textContent = label;
   $('#status-message').textContent = message;
@@ -237,7 +238,7 @@ function renderProblems() {
     const row = el('div','problem');
     const main = el('div','problem-main');
     const header = el('div','problem-header');
-    header.append(el('strong','',String(d.stage || 'error').toUpperCase()));
+    header.append(el('strong','',stageLabel(d.stage)));
     if (Number.isInteger(d.line)) {
       header.append(el('span','problem-location',`Line ${d.line}${Number.isInteger(d.column) ? `:${d.column}` : ''}`));
     }
@@ -297,7 +298,7 @@ function renderOutput() {
   } else if (state.output && state.diagnostics.length) {
     const d = state.diagnostics[0], banner = el('div','error-banner');
     const text = String(d.message || 'Unknown error').replace(/^Line\s+\d+(?:,\s*column\s+\d+)?\s*:\s*/i, '');
-    banner.append(el('strong','',`${String(d.stage || 'error').toUpperCase()} ERROR`), el('p','',text));
+    banner.append(el('strong','',`${stageLabel(d.stage)} error`), el('p','',text));
     const hint = friendlyHint(text);
     if (hint) banner.append(el('p','error-banner-hint',hint));
     const more = el('button','problem-shortcut','View diagnostics'); more.type='button';
@@ -319,7 +320,7 @@ function clearResults(silent = false) {
   $('#run-duration').textContent='';
   $('#selected-range').textContent=''; $('#selected-range').hidden=true;
   stamp('Not analyzed'); setStages();
-  if (!silent) setStatus('READY','Results cleared.');
+  if (!silent) setStatus('Ready','Results cleared');
 }
 function sourceEdited() {
   state.revision++;
@@ -327,7 +328,7 @@ function sourceEdited() {
   clearResults(true);
   dirtyState(true);
   stamp('Changed · analysis needed');
-  setStatus('EDITED','Analysis out of date.');
+  setStatus('Edited','');
 }
 function renderPosition() {
   const cursor = editor.getCursor();
@@ -407,7 +408,7 @@ function activateDoc(id) {
   $('#run-duration').textContent = ''; $('#selected-range').textContent = ''; $('#selected-range').hidden = true;
   setDiagnostics(state.diagnostics);
   renderTokens(); renderSymbols(); renderAST(); renderOutput(); renderTabs(); renderPosition();
-  setStatus('READY', `Switched to ${state.filename}.`);
+  setStatus('Ready','');
   editor.refresh();
 }
 function openDocument(text, filename) {
@@ -420,7 +421,7 @@ async function closeDoc(id) {
   const doc = state.documents.find(d => d.id === id); if (!doc) return;
   if (id === state.activeDocId) saveActiveDoc();
   if (doc.dirty) {
-    const okay = await requestDecision({ context: 'CLOSE TAB', title: 'Close unsaved file?',
+    const okay = await requestDecision({ title: 'Close unsaved file?',
       message: `“${doc.filename}” has unsaved changes. Download a copy first if you need them.`, action: 'Close file' });
     if (!okay) return;
   }
@@ -775,7 +776,7 @@ function renderAST() {
   $('#outline-tools').hidden = !state.ast || state.astMode !== 'outline';
   $('#graph-controls').hidden = !state.ast || state.astMode !== 'graph';
   if(!state.ast){
-    root.append(makeEmpty('No tree','Press Structure to see your program as a tree.'));
+    root.append(makeEmpty('No tree','Press Parse to see your program as a tree.'));
     $('#node-details').hidden=true;updateAstFindCount([]);return;
   }
   if(state.astMode==='outline')renderOutline();
@@ -1004,7 +1005,7 @@ function showMobileView(view) {
 }
 async function api(endpoint,extra={}) {
   if(state.busy)return null;
-  state.busy=true;updateButtons();setStatus('WORKING','Processing source…','busy');
+  state.busy=true;updateButtons();setStatus('Working','','busy');
   const revision=state.revision,docId=state.activeDocId;
   const controller=new AbortController();state.abort=controller;
   try {
@@ -1015,7 +1016,7 @@ async function api(endpoint,extra={}) {
     return data;
   }catch(error){
     if(error.name!=='AbortError'&&revision===state.revision&&docId===state.activeDocId){
-      setStatus('CONNECTION ERROR',error.message+' Check that the Python server is running.','error');
+      setStatus('Connection error',error.message+' Check that the Python server is running.','error');
       setDiagnostics([{stage:'network',message:error.message}]);selectConsole('problems');showMobileView('console');
     }
     return null;
@@ -1039,22 +1040,22 @@ async function tokenizeOnly() {
   state.ast=null;state.astLocations={};state.records=new Map();state.analyzedRevision=-1;renderAST();
   $('#ast-count').textContent=''; $('#ast-count').hidden=true;
   receiveTokens(response);setInspector('tokens');showMobileView('inspect');
-  if(response.ok){setDiagnostics([]);setStages('lexer');setStatus('TOKENIZED',`${state.tokens.length} tokens`, 'success');stamp('Tokenized');}
-  else {setDiagnostics([response.error]);setStages('lexer',true);selectConsole('problems');showMobileView('console');setStatus('LEXER ERROR',response.error.message,'error');stamp('Lexer error');}
+  if(response.ok){setDiagnostics([]);setStages('lexer');setStatus('Tokenized','', 'success');stamp('Tokenized');}
+  else {setDiagnostics([response.error]);setStages('lexer',true);selectConsole('problems');showMobileView('console');setStatus('Lexer error',response.error.message,'error');stamp('Lexer error');}
 }
 async function analyzeProgram(fromRun=false) {
   const response=await api('/api/analyze');if(!response)return false;
   receiveTokens(response);
   if(response.ok){
     receiveAST(response);setDiagnostics([]);setStages('parser');
-    setStatus('ANALYZED',`${state.records.size} AST nodes`, 'success');
+    setStatus('Parsed','', 'success');
     if(!fromRun){setInspector('ast');showMobileView('inspect');}
     return true;
   }
   state.ast=null;state.records=new Map();state.astLocations={};state.analyzedRevision=-1;renderAST();
   $('#ast-count').textContent=''; $('#ast-count').hidden=true;
   setDiagnostics([response.error]);setStages(response.error.stage,true);
-  setStatus(`${response.error.stage.toUpperCase()} ERROR`,response.error.message,'error');stamp('Analysis failed');
+  setStatus(`${stageLabel(response.error.stage)} error`,response.error.message,'error');stamp('Analysis failed');
   selectConsole('problems');
   if(!fromRun)showMobileView('console');
   return false;
@@ -1081,9 +1082,9 @@ async function run(fresh=true) {
   const elapsed=Math.round(performance.now()-start);
   $('#run-duration').textContent=`${elapsed} ms`;
   renderOutput();renderSymbols();selectConsole('output');
-  if(state.waiting){setDiagnostics([]);setStages('runtime',false,true);setStatus('INPUT NEEDED','');}
-  else if(data.ok){setDiagnostics([]);setStages('runtime');setStatus('EXECUTED',`KTHXBYE, finished in ${elapsed} ms.`, 'success');}
-  else {setDiagnostics([data.error]);setStages(data.error.stage,true);setStatus(`${data.error.stage.toUpperCase()} ERROR`,data.error.message,'error');renderOutput();selectConsole(state.output?'output':'problems');}
+  if(state.waiting){setDiagnostics([]);setStages('runtime',false,true);setStatus('Input needed','');}
+  else if(data.ok){setDiagnostics([]);setStages('runtime');setStatus('Ran','', 'success');}
+  else {setDiagnostics([data.error]);setStages(data.error.stage,true);setStatus(`${stageLabel(data.error.stage)} error`,data.error.message,'error');renderOutput();selectConsole(state.output?'output':'problems');}
   showMobileView('console');
 }
 function updateSource(value,name='playground.lol') {
@@ -1092,7 +1093,7 @@ function updateSource(value,name='playground.lol') {
     editor.setValue(value);editor.clearHistory();setFilename(name);dirtyState(false);
   } else openDocument(value,name);
   editor.setCursor(0,0);renderPosition();
-  setStatus('READY','Source loaded.');
+  setStatus('Ready','');
   showMobileView('code');
 }
 function downloadSource(filename) {
@@ -1100,16 +1101,15 @@ function downloadSource(filename) {
   const anchor=el('a');anchor.href=url;anchor.download=filename;
   document.body.append(anchor);anchor.click();anchor.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1200);
-  setFilename(filename);dirtyState(false);setStatus('DOWNLOADED',`Downloaded ${state.filename}.`,'success');
+  setFilename(filename);dirtyState(false);setStatus('Saved',state.filename,'success');
 }
 
 // These are application-owned confirmations: the OS file picker and download
 // destination (if shown by the browser) are necessarily browser-controlled.
 const decisionDialog=$('#workbench-dialog');
 const decisionForm=$('#dialog-form');
-async function requestDecision({context='SOURCE',title,message,action='Continue',filename=null}) {
+async function requestDecision({title,message,action='Continue',filename=null}) {
   if(decisionDialog.open)return false;
-  $('#dialog-context').textContent=context;
   $('#dialog-title').textContent=title;
   $('#dialog-copy').textContent=message;
   $('#dialog-confirm').textContent=action;
@@ -1146,7 +1146,7 @@ async function requestDecision({context='SOURCE',title,message,action='Continue'
 }
 async function save() {
   const filename=await requestDecision({
-    context:'SOURCE FILE', title:'Download source',
+    title:'Download source',
     message:'Save a local copy of the current program.',
     action:'Download',filename:state.filename||'playground.lol'
   });
@@ -1281,12 +1281,12 @@ $('#stdin').addEventListener('keydown',e=>{
 $('#stdin').addEventListener('input',()=>{
   $('#clear-input').disabled=!$('#stdin').value;
   state.inputs=[];state.waiting=false;state.output='';state.inputSpans=[];renderOutput();$('#run-duration').textContent='';
-  setStatus('INPUT UPDATED','Run again to apply changes.');
+  setStatus('Input updated','Run again to apply');
 });
 $('#clear-input').addEventListener('click',async()=>{
   if(!$('#stdin').value)return;
   const okay=await requestDecision({
-    context:'INPUT',title:'Clear preset input?',
+    title:'Clear preset input?',
     message:'The values prepared for GIMMEH will be removed. Your source code is unaffected.',
     action:'Clear values'
   });
@@ -1333,9 +1333,9 @@ $('#file').addEventListener('change',async event=>{
   event.target.value='';
   if(skipped.length){
     const head=opened?`Opened ${opened} of ${files.length} files. `:'';
-    setStatus(opened ? 'PARTLY OPENED' : 'FILE ERROR',`${head}Skipped ${skipped.join(', ')}.`,opened ? 'warning' : 'error');
+    setStatus(opened ? 'Partly opened' : 'File error',`${head}Skipped ${skipped.join(', ')}.`,opened ? 'warning' : 'error');
   }else if(opened>1){
-    setStatus('READY',`Opened ${opened} files.`,'success');
+    setStatus('Ready',`Opened ${opened} files`,'success');
   }
 });
 $('#download').addEventListener('click',save);
@@ -1403,7 +1403,6 @@ splitter($('#details-resizer'),{axis:'y',min:15,max:70,reset:27,keys:['ArrowUp',
 window.addEventListener('resize',()=>editor.refresh());
 window.addEventListener('beforeunload',e=>{if(state.dirty||state.documents.some(d=>d.dirty)){e.preventDefault();e.returnValue='';}});
 document.addEventListener('keydown', e => {
-  if (!document.body.classList.contains('workbench-ready')) return;
   const command = e.metaKey || e.ctrlKey;
   if (e.altKey || e.isComposing) return;
 
@@ -1436,45 +1435,7 @@ document.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'o') { e.preventDefault(); $('#file').click(); }
 });
 
-// The initial HAI loading line is short; once ready, the welcome screen
-// offers one clear path into the editor. Subsequent reloads in the same tab
-// bypass the extra click without bypassing application initialization.
 state.revision=0;dirtyState(false);clearResults(true);renderPosition();showMobileView('code');
-setStatus('READY','');
-const loading = $('#boot-screen');
-const launchEditor = $('#launch-editor');
-const appShell = $('#app-shell');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const minimumBootMs = reducedMotion ? 180 : 750;
-const bootStart = Number.isFinite(window.__haiBootStart) ? window.__haiBootStart : performance.now();
-const remainingBootMs = Math.max(0, minimumBootMs - (performance.now() - bootStart));
-const launchedInThisTab = (() => {
-  try { return sessionStorage.getItem('hai.editor.launched') === '1'; }
-  catch { return false; }
-})();
-let editorOpened = false;
-function enterWorkbench() {
-  if (editorOpened) return;
-  editorOpened = true;
-  try { sessionStorage.setItem('hai.editor.launched', '1'); } catch { /* optional */ }
-  appShell.inert = false;
-  document.body.classList.add('workbench-ready');
-  if (loading) {
-    loading.setAttribute('aria-hidden', 'true');
-    loading.inert = true;
-    window.setTimeout(() => loading.remove(), reducedMotion ? 0 : 190);
-  }
-  requestAnimationFrame(() => editor.refresh());
-}
-launchEditor.addEventListener('click', enterWorkbench);
-window.setTimeout(() => {
-  document.body.classList.add('boot-complete');
-  if (launchedInThisTab) {
-    enterWorkbench();
-    return;
-  }
-  launchEditor.hidden = false;
-  $('#boot-status').textContent = 'Editor ready';
-  launchEditor.focus({preventScroll:true});
-}, remainingBootMs);
+setStatus('Ready','');
+requestAnimationFrame(() => editor.refresh());
 })();

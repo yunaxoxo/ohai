@@ -1,6 +1,6 @@
-# Contributing to HAI
+# Contributing to Ohai
 
-HAI is a Python LOLCODE interpreter with a browser-based workbench. Keep changes focused, readable, and compatible with the existing language-processing pipeline.
+Ohai is a Python LOLCODE interpreter with a browser-based editor and inspector. Keep changes focused, readable, and compatible with the existing language-processing pipeline.
 
 ## Local setup
 
@@ -24,7 +24,7 @@ Optional, if Node.js is installed:
 node --check frontend/app.js
 ```
 
-For frontend changes, also check keyboard navigation, the **Launch editor** flow, editor and inspector interactions, and mobile screens around 320–390px. For backend or static-file changes, test the affected endpoints locally and on a Vercel Preview.
+For frontend changes, also check keyboard navigation, editor and inspector interactions, and mobile screens around 320–390px. For backend or static-file changes, test the affected endpoints locally and on a Vercel Preview.
 
 ## Code and documentation
 

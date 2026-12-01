@@ -458,7 +458,7 @@ if __name__ == "__main__":
         run_in_child()
         sys.exit(0)
     server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
-    print("LOLCODE Workbench: http://127.0.0.1:8000", flush=True)
+    print("Ohai: http://127.0.0.1:8000", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

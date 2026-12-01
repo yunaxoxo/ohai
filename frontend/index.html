@@ -6,86 +6,35 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
       name="viewport"
     />
-    <meta content="#202123" name="theme-color" />
+    <meta content="#1c1d1f" name="theme-color" />
     <meta
-      content="HAI — a LOLCODE interpreter with source-linked compiler inspection."
+      content="Ohai: write LOLCODE, run it, and inspect its tokens, syntax tree and variables."
       name="description"
     />
-    <title>HAI. — LOLCODE Workbench</title>
-    <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
+    <title>Ohai · LOLCODE interpreter</title>
+    <link rel="icon" href="/favicon.ico?v=5" sizes="any" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="/favicon-32x32.png?v=4"
+      href="/favicon-32x32.png?v=5"
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/apple-touch-icon.png?v=4"
+      href="/apple-touch-icon.png?v=5"
     />
     <link href="/vendor/codemirror.css" rel="stylesheet" />
     <link href="/style.css" rel="stylesheet" />
-    <script>
-      // Record the first moment HAI can paint its boot screen, before deferred editor scripts.
-      window.__haiBootStart = performance.now();
-      window.addEventListener("DOMContentLoaded", function () {
-        const retry = document.getElementById("boot-retry");
-        if (retry)
-          retry.addEventListener("click", function () {
-            window.location.reload();
-          });
-        window.setTimeout(function () {
-          if (!document.body.classList.contains("boot-complete")) {
-            const label = document.getElementById("boot-status");
-            if (label) label.textContent = "Editor could not start";
-            document.body.classList.add("boot-error");
-            const retry = document.getElementById("boot-retry");
-            if (retry) retry.hidden = false;
-          }
-        }, 9000);
-      });
-    </script>
     <script defer src="/vendor/codemirror.js"></script>
     <script defer src="/app.js"></script>
   </head>
   <body>
-    <div
-      class="boot-screen"
-      id="boot-screen"
-      role="region"
-      aria-labelledby="boot-name"
-      aria-describedby="boot-subtitle"
-    >
-      <div class="boot-layout">
-        <div class="boot-heading">
-          <div class="boot-name" id="boot-name">HAI<span>.</span></div>
-          <div class="boot-subtitle" id="boot-subtitle">LOLCODE workbench</div>
-          <div class="boot-tagline">Write LOLCODE, run it, and see how it is read.</div>
-        </div>
-        <div class="boot-bottom">
-          <div class="boot-progress" aria-hidden="true"><span></span></div>
-          <button id="launch-editor" class="boot-launch" type="button" hidden>
-            Launch editor <span aria-hidden="true">→</span>
-          </button>
-          <span
-            class="boot-status visually-hidden"
-            id="boot-status"
-            role="status"
-            aria-live="polite"
-            >Opening workbench</span
-          >
-          <button id="boot-retry" class="boot-retry" type="button" hidden>
-            Reload
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="app-shell" id="app-shell" inert>
+    <div class="app-shell" id="app-shell">
       <header class="global-header">
-        <a aria-label="HAI workbench home" class="brand" href="/">
-          <span class="brand-name">HAI<span class="brand-stop">.</span></span>
+        <a aria-label="Ohai home" class="brand" href="/">
+          <span class="brand-name">Ohai</span>
         </a>
 
         <div class="toolbar-groups">
@@ -110,7 +59,7 @@
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.8"
+                  stroke-width="1.5"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
@@ -149,7 +98,7 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.85"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -172,7 +121,7 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.85"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -209,7 +158,7 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.85"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -222,14 +171,14 @@
             <button
               class="btn action"
               id="analyze"
-              title="See how your code is read as a tree (the AST)"
+              title="Parse your code into a tree (the AST)"
             >
               <svg
                 class="tool-icon"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.85"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -239,7 +188,7 @@
                 <circle cx="6" cy="18" r="3" />
                 <circle cx="18" cy="6" r="3" />
                 <path d="M18 9a6 6 0 0 1-6 6H6" /></svg
-              ><span>Structure</span>
+              ><span>Parse</span>
             </button>
             <button
               class="btn run"
@@ -251,7 +200,7 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.85"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -280,7 +229,7 @@
             id="mobile-inspect"
             type="button"
           >
-            Explore
+            Inspect
           </button>
           <button
             aria-pressed="false"
@@ -355,13 +304,13 @@
           ></div>
 
           <section
-            aria-label="Compiler inspector"
+            aria-label="Inspector"
             class="inspector-pane"
             id="inspector-pane"
           >
             <div class="pane-header inspector-header">
               <div
-                aria-label="Compiler views"
+                aria-label="Inspector views"
                 class="inspector-tabs"
                 role="tablist"
               >
@@ -496,7 +445,7 @@
               </div>
               <div class="ast-surface" id="ast-surface">
                 <div class="empty-state">
-                  Press Structure to see your program as a tree.
+                  Press Parse to see your program as a tree.
                 </div>
               </div>
               <div
@@ -654,7 +603,7 @@
               id="console-problems"
               role="tabpanel"
             >
-              <div class="console-empty">No diagnostics.</div>
+              <div class="console-empty">No problems</div>
             </div>
           </section>
         </main>
@@ -701,7 +650,6 @@
     >
       <form id="dialog-form" method="dialog">
         <div class="dialog-topline">
-          <span class="dialog-context" id="dialog-context">HAI</span>
           <button
             type="button"
             class="dialog-close"
@@ -745,7 +693,6 @@
       aria-labelledby="keymaps-title"
     >
       <div class="dialog-topline">
-        <span class="dialog-context">HAI</span>
         <button
           class="dialog-close"
           id="keymaps-close"

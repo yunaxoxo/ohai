@@ -1,6 +1,6 @@
 # Architecture
 
-HAI keeps the LOLCODE implementation in Python. The browser renders the editor, compiler results, and console; it does not reimplement the lexer or interpreter.
+Ohai keeps the LOLCODE implementation in Python. The browser renders the editor, compiler results, and console; it does not reimplement the lexer or interpreter.
 
 ## Processing flow
 

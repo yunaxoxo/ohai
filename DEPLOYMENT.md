@@ -1,6 +1,6 @@
 # Deployment
 
-HAI can run locally using Python's standard library or on Vercel through the Flask adapter. The two environments have different execution safeguards.
+Ohai can run locally using Python's standard library or on Vercel through the Flask adapter. The two environments have different execution safeguards.
 
 ## Local development
 
@@ -27,7 +27,7 @@ From a linked local directory, `vercel deploy` creates a Preview and `vercel dep
 
 Check that the deployment uses the intended **Git commit** and that the site can:
 
-- Open **Launch editor**, load examples, tokenize, analyze, and run LOLCODE.
+- Load examples, then tokenize, parse, and run LOLCODE.
 - Navigate between AST nodes and source positions.
 - Submit `GIMMEH` input and use keyboard help (`?`).
 - Display a usable layout on mobile.
