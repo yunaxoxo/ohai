@@ -2,9 +2,9 @@
 
 **An interactive LOLCODE interpreter and language workbench.**
 
-[![tests](https://github.com/yunaxoxo/HAI/actions/workflows/tests.yml/badge.svg)](https://github.com/yunaxoxo/HAI/actions/workflows/tests.yml)
+[![tests](https://github.com/yunaxoxo/ohai/actions/workflows/tests.yml/badge.svg)](https://github.com/yunaxoxo/ohai/actions/workflows/tests.yml)
 
-[**Live demo**](https://hai-lolcode-interpreter.vercel.app) · [Architecture](docs/ARCHITECTURE.md) · [Language behavior notes](#language-behavior-notes)
+[**Live demo**](https://ohai-lolcode-interpreter.vercel.app) · [Architecture](docs/ARCHITECTURE.md) · [Language behavior notes](#language-behavior-notes)
 
 ![The Ohai interpreter: LOLCODE editor, AST outline and program output side by side](docs/images/workbench.png)
 
