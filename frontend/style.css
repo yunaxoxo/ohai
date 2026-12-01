@@ -1302,6 +1302,7 @@ body.is-resizing iframe {
   width: 6px;
   height: 6px;
   border-right: 1px solid currentColor;
+  margin-right: 2px; /* the rotated corner pokes past the button edge */
   border-bottom: 1px solid currentColor;
   transform: rotate(45deg) translateY(-2px);
 }
@@ -2172,6 +2173,43 @@ body.is-resizing iframe {
 }
 /* Reduced motion removes movement (animation, smooth scroll, transforms) but keeps short colour and
    opacity fades, so hover, focus and selection changes still read as state changes. */
+/* The panels react to their own width: the window and the splitter both change it. */
+.inspector-pane,
+.console-pane {
+  container-type: inline-size;
+}
+.run-duration,
+.console-input-toggle {
+  white-space: nowrap;
+}
+@container (max-width: 420px) {
+  .ast-view-toolbar {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+  .outline-tools:not([hidden]),
+  .graph-controls:not([hidden]) {
+    flex: 0 0 100%;
+    justify-content: space-between;
+    height: 36px;
+    border-top: 1px solid var(--border);
+  }
+  .ast-find-field {
+    flex: 1;
+    width: auto;
+  }
+}
+@container (max-width: 340px) {
+  .run-duration {
+    display: none;
+  }
+}
+@container (max-width: 300px) {
+  .tab-counter {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
