@@ -197,9 +197,6 @@ button:disabled {
   border-radius: 0;
   position: relative;
 }
-.select-prefix {
-  display: none;
-}
 .sample-selector {
   position: relative;
 }
@@ -1553,9 +1550,6 @@ body.is-resizing iframe {
 }
 .keymap-trigger:hover {
   color: var(--text);
-}
-.stages {
-  display: none;
 }
 
 /* Dialogs */

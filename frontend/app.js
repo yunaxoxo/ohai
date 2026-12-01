@@ -127,15 +127,6 @@ function setStatus(label, message, kind = '') {
   document.querySelector('.statusbar').classList.toggle('has-error', kind === 'error');
 }
 function updateButtons() { ['#tokenize','#analyze','#run','#reset'].forEach(id => { $(id).disabled = state.busy; }); }
-function setStages(last = '', failed = false, waiting = false) {
-  state.stagesArgs = [last, failed, waiting];
-  const order = ['lexer','parser','runtime'];
-  const end = order.indexOf(last);
-  $$('.stages [data-stage]').forEach(item => {
-    const i = order.indexOf(item.dataset.stage);
-    item.dataset.state = end < 0 || i > end ? '' : i < end ? 'ok' : failed ? 'error' : waiting ? 'active' : 'ok';
-  });
-}
 function stamp(text) { state.stampText = text; $('#analysis-stamp').textContent = text; }
 function dirtyState(value) { state.dirty = value; $('#dirty-indicator').hidden = !value; saveActiveDoc(); renderTabs(); }
 function setFilename(name) { state.filename = (name || 'playground.lol').replace(/[\\/]/g,'').slice(0,90); $('#filename').textContent = state.filename; saveActiveDoc(); renderTabs(); }
@@ -319,8 +310,7 @@ function clearResults(silent = false) {
   for(const id of ['#token-count','#ast-count','#symbol-count']) { $(id).textContent=''; $(id).hidden=true; }
   $('#run-duration').textContent='';
   $('#selected-range').textContent=''; $('#selected-range').hidden=true;
-  stamp('Not analyzed'); setStages();
-  if (!silent) setStatus('Ready','Results cleared');
+  stamp('Not analyzed');   if (!silent) setStatus('Ready','Results cleared');
 }
 function sourceEdited() {
   state.revision++;
@@ -340,12 +330,12 @@ function renderPosition() {
 // into the old document, swaps the CodeMirror buffer, and copies the new document back in.
 const DOC_FIELDS = ['filename','dirty','revision','analyzedRevision','tokens','tokenLocations','ast','astLocations',
   'records','diagnostics','output','inputSpans','symbols','inputs','waiting','prompt','selectedPath','selectedToken',
-  'collapsed','astQuery','stampText','stagesArgs','stdin'];
+  'collapsed','astQuery','stampText','stdin'];
 function newDocData(filename, cm) {
   return { id: ++docCounter, cm, filename, dirty: false, revision: 0, analyzedRevision: -1, tokens: [],
     tokenLocations: [], ast: null, astLocations: {}, records: new Map(), diagnostics: [], output: '',
     inputSpans: [], symbols: [], inputs: [], waiting: false, prompt: 'GIMMEH', selectedPath: null,
-    selectedToken: -1, collapsed: new Set(), astQuery: '', stampText: 'Not analyzed', stagesArgs: [], stdin: '' };
+    selectedToken: -1, collapsed: new Set(), astQuery: '', stampText: 'Not analyzed', stdin: '' };
 }
 function activeDoc() { return state.documents.find(d => d.id === state.activeDocId); }
 function uniqueFilename(name) {
@@ -401,8 +391,7 @@ function activateDoc(id) {
   state.selectedPath = null; state.selectedToken = -1;
   $('#filename').textContent = state.filename; $('#dirty-indicator').hidden = !state.dirty;
   $('#ast-find').value = state.astQuery;
-  $('#analysis-stamp').textContent = state.stampText; setStages(...state.stagesArgs);
-  const badge = (selector, count) => { $(selector).textContent = count ? String(count) : ''; $(selector).hidden = !count; };
+  $('#analysis-stamp').textContent = state.stampText;   const badge = (selector, count) => { $(selector).textContent = count ? String(count) : ''; $(selector).hidden = !count; };
   badge('#token-count', state.tokens.length); badge('#ast-count', state.records.size);
   badge('#symbol-count', state.symbols.length);
   $('#run-duration').textContent = ''; $('#selected-range').textContent = ''; $('#selected-range').hidden = true;
@@ -1040,22 +1029,20 @@ async function tokenizeOnly() {
   state.ast=null;state.astLocations={};state.records=new Map();state.analyzedRevision=-1;renderAST();
   $('#ast-count').textContent=''; $('#ast-count').hidden=true;
   receiveTokens(response);setInspector('tokens');showMobileView('inspect');
-  if(response.ok){setDiagnostics([]);setStages('lexer');setStatus('Tokenized','', 'success');stamp('Tokenized');}
-  else {setDiagnostics([response.error]);setStages('lexer',true);selectConsole('problems');showMobileView('console');setStatus('Lexer error',response.error.message,'error');stamp('Lexer error');}
+  if(response.ok){setDiagnostics([]);setStatus('Tokenized','', 'success');stamp('Tokenized');}
+  else {setDiagnostics([response.error]);selectConsole('problems');showMobileView('console');setStatus('Lexer error',response.error.message,'error');stamp('Lexer error');}
 }
 async function analyzeProgram(fromRun=false) {
   const response=await api('/api/analyze');if(!response)return false;
   receiveTokens(response);
   if(response.ok){
-    receiveAST(response);setDiagnostics([]);setStages('parser');
-    setStatus('Parsed','', 'success');
+    receiveAST(response);setDiagnostics([]);    setStatus('Parsed','', 'success');
     if(!fromRun){setInspector('ast');showMobileView('inspect');}
     return true;
   }
   state.ast=null;state.records=new Map();state.astLocations={};state.analyzedRevision=-1;renderAST();
   $('#ast-count').textContent=''; $('#ast-count').hidden=true;
-  setDiagnostics([response.error]);setStages(response.error.stage,true);
-  setStatus(`${stageLabel(response.error.stage)} error`,response.error.message,'error');stamp('Analysis failed');
+  setDiagnostics([response.error]);  setStatus(`${stageLabel(response.error.stage)} error`,response.error.message,'error');stamp('Analysis failed');
   selectConsole('problems');
   if(!fromRun)showMobileView('console');
   return false;
@@ -1082,9 +1069,9 @@ async function run(fresh=true) {
   const elapsed=Math.round(performance.now()-start);
   $('#run-duration').textContent=`${elapsed} ms`;
   renderOutput();renderSymbols();selectConsole('output');
-  if(state.waiting){setDiagnostics([]);setStages('runtime',false,true);setStatus('Input needed','');}
-  else if(data.ok){setDiagnostics([]);setStages('runtime');setStatus('Ran','', 'success');}
-  else {setDiagnostics([data.error]);setStages(data.error.stage,true);setStatus(`${stageLabel(data.error.stage)} error`,data.error.message,'error');renderOutput();selectConsole(state.output?'output':'problems');}
+  if(state.waiting){setDiagnostics([]);setStatus('Input needed','');}
+  else if(data.ok){setDiagnostics([]);setStatus('Ran','', 'success');}
+  else {setDiagnostics([data.error]);setStatus(`${stageLabel(data.error.stage)} error`,data.error.message,'error');renderOutput();selectConsole(state.output?'output':'problems');}
   showMobileView('console');
 }
 function updateSource(value,name='playground.lol') {
