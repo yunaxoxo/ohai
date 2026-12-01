@@ -1425,4 +1425,5 @@ document.addEventListener('keydown', e => {
 state.revision=0;dirtyState(false);clearResults(true);renderPosition();showMobileView('code');
 setStatus('Ready','');
 requestAnimationFrame(() => editor.refresh());
+document.body.classList.add('app-ready');
 })();

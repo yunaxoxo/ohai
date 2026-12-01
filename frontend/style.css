@@ -470,10 +470,10 @@ body.is-resizing iframe {
   border-left: 1px solid var(--text) !important;
 }
 .CodeMirror-selected {
-  background: var(--border-strong) !important;
+  background: var(--hover) !important;
 }
 .CodeMirror-focused .CodeMirror-selected {
-  background: #4a4f50 !important;
+  background: var(--border-strong) !important;
 }
 .CodeMirror-activeline-background {
   background: rgba(255, 255, 255, 0.022);
@@ -2208,6 +2208,28 @@ body.is-resizing iframe {
 .error-banner-hint {
   margin: 4px 0 0;
   color: var(--secondary);
+}
+.load-error {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--raised);
+  transform: translateX(-50%);
+}
+.load-error button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .error-banner {
   margin: 10px 16px 14px;

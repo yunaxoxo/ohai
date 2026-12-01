@@ -29,8 +29,19 @@
     <link href="/style.css" rel="stylesheet" />
     <script defer src="/vendor/codemirror.js"></script>
     <script defer src="/app.js"></script>
+    <script>
+      // Deferred scripts run before DOMContentLoaded, so app.js has either finished or failed by now.
+      window.addEventListener("DOMContentLoaded", function () {
+        if (document.body.classList.contains("app-ready")) return;
+        document.getElementById("load-error").hidden = false;
+      });
+    </script>
   </head>
   <body>
+    <p class="load-error" id="load-error" role="alert" hidden>
+      The editor could not start.
+      <button type="button" onclick="location.reload()">Reload</button>
+    </p>
     <div class="app-shell" id="app-shell">
       <header class="global-header">
         <a aria-label="Ohai home" class="brand" href="/">
