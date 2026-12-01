@@ -45,7 +45,7 @@
     <div class="app-shell" id="app-shell">
       <header class="global-header">
         <a aria-label="Ohai home" class="brand" href="/">
-          <span class="brand-name">Ohai</span>
+          <h1 class="brand-name">Ohai</h1>
         </a>
 
         <div class="toolbar-groups">
@@ -258,21 +258,6 @@
             class="source-pane"
             id="source-pane"
           >
-            <div class="pane-header source-header visually-hidden">
-              <div aria-label="Active source file" class="document-status">
-                <span class="document-name" id="filename">playground.lol</span>
-                <span
-                  class="dirty-indicator"
-                  hidden
-                  id="dirty-indicator"
-                  title="Unsaved changes"
-                  >●</span
-                >
-                <span class="analysis-stamp" id="analysis-stamp"
-                  >Not analyzed</span
-                >
-              </div>
-            </div>
             <div class="doc-tabbar">
               <div
                 aria-label="Open files"
@@ -628,6 +613,7 @@
         </div>
         <div class="status-meta">
           <span id="selected-range" hidden></span>
+          <span id="editor-hint" hidden>Esc leaves the editor</span>
           <span id="editor-where">Ln 1 · Col 1</span>
           <button
             class="keymap-trigger"
