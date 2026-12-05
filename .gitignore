@@ -43,6 +43,7 @@ Thumbs.db
 /docs/REPAIR_SUMMARY.md
 /docs/LEXER_API_HANDOFF.md
 /docs/COMPILER_ATLAS_FOUNDATION.md
+.impecabble/
 
 # Local patch and screenshot exports
 *.patch
